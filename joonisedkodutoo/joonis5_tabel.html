@@ -2,7 +2,7 @@
 <html lang="et">
 <head>
   <meta charset="UTF-8">
-  <title>Kassid CSV-failist</title>
+  <title>Kassid Google Sheetsist</title>
 
   <style>
     body {
@@ -21,7 +21,7 @@
 
 <body>
 
-  <h1>Kassid CSV-failist</h1>
+  <h1>Kassid Google Sheetsist</h1>
 
   <canvas id="tahvel" width="900" height="500"></canvas>
 
@@ -136,30 +136,33 @@
 
     // Andmete lugemine CSV-failist
 
-    fetch("kassid.csv")
-      .then(response => response.text())
-      .then(tekst => {
+   // Andmete lugemine Google Sheetsist
 
-        let read = tekst.trim().split(/\r?\n/);
+fetch("https://script.google.com/macros/s/AKfycbzv4Vxl4OQeUuP8XDMHhRSqp7C3-UUUKK_yT2NQayfiJ7mQIZSw-K74Xi3ysaVZh8I/exec")
+  .then(response => response.json())
+  .then(andmed => {
 
-        // Eemaldame tabeli päiserea
-        read.shift();
+    // Eemaldame tabeli päiserea
+    andmed.shift();
 
-        for (let rida of read) {
+    for (let kass of andmed) {
 
-          let andmed = rida.split(",");
+      drawCat(
+        Number(kass[0]),
+        Number(kass[1]),
+        Number(kass[2]),
+        kass[3],
+        kass[4],
+        Number(kass[5]),
+        Number(kass[6])
+      );
 
-          drawCat(
-            Number(andmed[0]),
-            Number(andmed[1]),
-            Number(andmed[2]),
-            andmed[3],
-            andmed[4],
-            Number(andmed[5]),
-            Number(andmed[6])
-          );
-        }
-      });
+    }
+  })
+  .catch(viga => {
+    console.error(viga);
+    alert("Andmete lugemine ebaõnnestus.");
+  });
   </script>
 
 </body>
