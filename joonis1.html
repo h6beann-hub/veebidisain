@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8">
+  <title>Kasside galerii</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f6f2ee;
+      text-align: center;
+    }
+    canvas {
+      background: white;
+      border: 1px solid #ccc;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Kasside galerii</h1>
+  <p>Joonistatud JavaScripti abil funktsiooniga</p>
+
+  <canvas id="tahvel" width="900" height="500"></canvas>
+
+  <script>
+    let g = document.getElementById("tahvel").getContext("2d");
+
+    function drawCat(x, y, scale, bodyColor, eyeColor, whiskers, earSize) {
+      // keha
+      g.fillStyle = bodyColor;
+      g.beginPath();
+      g.ellipse(x, y + 60 * scale, 45 * scale, 55 * scale, 0, 0, Math.PI * 2);
+      g.fill();
+
+      // pea
+      g.beginPath();
+      g.arc(x, y, 40 * scale, 0, Math.PI * 2);
+      g.fill();
+
+      // kõrvad
+      g.beginPath();
+      g.moveTo(x - 28 * scale, y - 20 * scale);
+      g.lineTo(x - (28 + earSize) * scale, y - (55 + earSize) * scale);
+      g.lineTo(x - 5 * scale, y - 30 * scale);
+      g.closePath();
+      g.fill();
+
+      g.beginPath();
+      g.moveTo(x + 28 * scale, y - 20 * scale);
+      g.lineTo(x + (28 + earSize) * scale, y - (55 + earSize) * scale);
+      g.lineTo(x + 5 * scale, y - 30 * scale);
+      g.closePath();
+      g.fill();
+
+      // silmad
+      g.fillStyle = eyeColor;
+      g.beginPath();
+      g.arc(x - 14 * scale, y - 5 * scale, 5 * scale, 0, Math.PI * 2);
+      g.arc(x + 14 * scale, y - 5 * scale, 5 * scale, 0, Math.PI * 2);
+      g.fill();
+
+      // nina
+      g.fillStyle = "pink";
+      g.beginPath();
+      g.moveTo(x, y + 5 * scale);
+      g.lineTo(x - 5 * scale, y + 12 * scale);
+      g.lineTo(x + 5 * scale, y + 12 * scale);
+      g.closePath();
+      g.fill();
+
+      // suu
+      g.strokeStyle = "black";
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.moveTo(x, y + 12 * scale);
+      g.lineTo(x - 8 * scale, y + 20 * scale);
+      g.moveTo(x, y + 12 * scale);
+      g.lineTo(x + 8 * scale, y + 20 * scale);
+      g.stroke();
+
+      // vurrud
+      for (let i = 0; i < whiskers; i++) {
+        let offset = (i - (whiskers - 1) / 2) * 6 * scale;
+
+        g.beginPath();
+        g.moveTo(x - 8 * scale, y + 10 * scale + offset);
+        g.lineTo(x - 35 * scale, y + offset);
+        g.stroke();
+
+        g.beginPath();
+        g.moveTo(x + 8 * scale, y + 10 * scale + offset);
+        g.lineTo(x + 35 * scale, y + offset);
+        g.stroke();
+      }
+
+      // käpad
+      g.beginPath();
+      g.moveTo(x - 20 * scale, y + 105 * scale);
+      g.lineTo(x - 20 * scale, y + 130 * scale);
+      g.moveTo(x + 20 * scale, y + 105 * scale);
+      g.lineTo(x + 20 * scale, y + 130 * scale);
+      g.stroke();
+
+      // saba
+      g.beginPath();
+      g.lineWidth = 4 * scale;
+      g.moveTo(x + 38 * scale, y + 70 * scale);
+      g.quadraticCurveTo(x + 70 * scale, y + 40 * scale, x + 55 * scale, y + 5 * scale);
+      g.stroke();
+      g.lineWidth = 1.5;
+    }
+
+    // Mitu kassi eri parameetritega
+    drawCat(130, 130, 1.0, "gray", "green", 3, 8);
+    drawCat(320, 160, 1.2, "orange", "blue", 4, 14);
+    drawCat(540, 140, 0.9, "black", "yellow", 5, 10);
+    drawCat(730, 170, 1.1, "brown", "lightgreen", 2, 18);
+  </script>
+</body>
+</html>
