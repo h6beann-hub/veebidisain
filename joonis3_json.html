@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8">
+  <title>Kassid JSON-failist</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f9f6f3; text-align: center; }
+    canvas { background: white; border: 1px solid #ccc; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Kassid JSON-failist</h1>
+  <canvas id="tahvel" width="900" height="500"></canvas>
+
+  <script>
+    let g = document.getElementById("tahvel").getContext("2d");
+
+    function drawCat(x, y, scale, bodyColor, eyeColor, whiskers, earSize) {
+      g.fillStyle = bodyColor;
+      g.beginPath();
+      g.ellipse(x, y + 60 * scale, 45 * scale, 55 * scale, 0, 0, Math.PI * 2);
+      g.fill();
+
+      g.beginPath();
+      g.arc(x, y, 40 * scale, 0, Math.PI * 2);
+      g.fill();
+
+      g.beginPath();
+      g.moveTo(x - 28 * scale, y - 20 * scale);
+      g.lineTo(x - (28 + earSize) * scale, y - (55 + earSize) * scale);
+      g.lineTo(x - 5 * scale, y - 30 * scale);
+      g.closePath();
+      g.fill();
+
+      g.beginPath();
+      g.moveTo(x + 28 * scale, y - 20 * scale);
+      g.lineTo(x + (28 + earSize) * scale, y - (55 + earSize) * scale);
+      g.lineTo(x + 5 * scale, y - 30 * scale);
+      g.closePath();
+      g.fill();
+
+      g.fillStyle = eyeColor;
+      g.beginPath();
+      g.arc(x - 14 * scale, y - 5 * scale, 5 * scale, 0, Math.PI * 2);
+      g.arc(x + 14 * scale, y - 5 * scale, 5 * scale, 0, Math.PI * 2);
+      g.fill();
+
+      g.strokeStyle = "black";
+      for (let i = 0; i < whiskers; i++) {
+        let offset = (i - (whiskers - 1) / 2) * 6 * scale;
+
+        g.beginPath();
+        g.moveTo(x - 8 * scale, y + 10 * scale + offset);
+        g.lineTo(x - 35 * scale, y + offset);
+        g.stroke();
+
+        g.beginPath();
+        g.moveTo(x + 8 * scale, y + 10 * scale + offset);
+        g.lineTo(x + 35 * scale, y + offset);
+        g.stroke();
+      }
+    }
+
+    fetch("kassid.json")
+      .then(response => response.json())
+      .then(data => {
+        for (let kass of data) {
+          drawCat(
+            kass.x,
+            kass.y,
+            kass.scale,
+            kass.bodyColor,
+            kass.eyeColor,
+            kass.whiskers,
+            kass.earSize
+          );
+        }
+      });
+  </script>
+</body>
+</html>
