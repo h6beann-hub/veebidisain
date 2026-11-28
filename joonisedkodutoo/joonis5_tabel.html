@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8">
+  <title>Kassid CSV-failist</title>
+
+  <style>
+    body {
+      font-family: Georgia, serif;
+      background: #f9f6f3;
+      text-align: center;
+    }
+
+    canvas {
+      background: white;
+      border: 1px solid #ccc;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Kassid CSV-failist</h1>
+
+  <canvas id="tahvel" width="900" height="500"></canvas>
+
+  <script>
+    let g = document.getElementById("tahvel").getContext("2d");
+
+    function drawCat(x, y, scale, bodyColor, eyeColor, whiskers, earSize) {
+
+      g.save();
+      g.translate(x, y);
+      g.scale(scale, scale);
+
+      // Keha
+      g.fillStyle = bodyColor;
+      g.beginPath();
+      g.ellipse(0, 60, 45, 55, 0, 0, Math.PI * 2);
+      g.fill();
+
+      // Pea
+      g.beginPath();
+      g.arc(0, 0, 40, 0, Math.PI * 2);
+      g.fill();
+
+      // Vasak kõrv
+      g.beginPath();
+      g.moveTo(-28, -20);
+      g.lineTo(-28 - earSize, -55 - earSize);
+      g.lineTo(-5, -30);
+      g.closePath();
+      g.fill();
+
+      // Parem kõrv
+      g.beginPath();
+      g.moveTo(28, -20);
+      g.lineTo(28 + earSize, -55 - earSize);
+      g.lineTo(5, -30);
+      g.closePath();
+      g.fill();
+
+      // Saba
+      g.strokeStyle = bodyColor;
+      g.lineWidth = 9;
+      g.lineCap = "round";
+      g.beginPath();
+      g.moveTo(38, 70);
+      g.quadraticCurveTo(85, 60, 65, 5);
+      g.stroke();
+
+      // Käpad
+      g.fillStyle = bodyColor;
+
+      g.beginPath();
+      g.ellipse(-22, 110, 15, 10, 0, 0, Math.PI * 2);
+      g.fill();
+
+      g.beginPath();
+      g.ellipse(22, 110, 15, 10, 0, 0, Math.PI * 2);
+      g.fill();
+
+      // Silmad
+      g.fillStyle = eyeColor;
+
+      g.beginPath();
+      g.ellipse(-15, -8, 8, 10, 0, 0, Math.PI * 2);
+      g.fill();
+
+      g.beginPath();
+      g.ellipse(15, -8, 8, 10, 0, 0, Math.PI * 2);
+      g.fill();
+
+      // Pupillid
+      g.fillStyle = "black";
+
+      g.beginPath();
+      g.ellipse(-15, -8, 2, 7, 0, 0, Math.PI * 2);
+      g.fill();
+
+      g.beginPath();
+      g.ellipse(15, -8, 2, 7, 0, 0, Math.PI * 2);
+      g.fill();
+
+      // Nina
+      g.fillStyle = "pink";
+      g.beginPath();
+      g.moveTo(-5, 8);
+      g.lineTo(5, 8);
+      g.lineTo(0, 14);
+      g.closePath();
+      g.fill();
+
+      // Vurrud
+      g.strokeStyle = bodyColor === "black" ? "white" : "#333333";
+      g.lineWidth = 1;
+
+      for (let i = 0; i < whiskers; i++) {
+
+        let offset = (i - (whiskers - 1) / 2) * 5;
+
+        g.beginPath();
+        g.moveTo(-10, 16 + offset);
+        g.lineTo(-50, 12 + offset * 2);
+        g.stroke();
+
+        g.beginPath();
+        g.moveTo(10, 16 + offset);
+        g.lineTo(50, 12 + offset * 2);
+        g.stroke();
+      }
+
+      g.restore();
+    }
+
+    // Andmete lugemine CSV-failist
+
+    fetch("kassid.csv")
+      .then(response => response.text())
+      .then(tekst => {
+
+        let read = tekst.trim().split(/\r?\n/);
+
+        // Eemaldame tabeli päiserea
+        read.shift();
+
+        for (let rida of read) {
+
+          let andmed = rida.split(",");
+
+          drawCat(
+            Number(andmed[0]),
+            Number(andmed[1]),
+            Number(andmed[2]),
+            andmed[3],
+            andmed[4],
+            Number(andmed[5]),
+            Number(andmed[6])
+          );
+        }
+      });
+  </script>
+
+</body>
+</html>
