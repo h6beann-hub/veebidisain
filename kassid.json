@@ -1,0 +1,6 @@
+[
+  { "x": 120, "y": 130, "scale": 1.0, "bodyColor": "gray", "eyeColor": "green", "whiskers": 3, "earSize": 8 },
+  { "x": 300, "y": 160, "scale": 1.1, "bodyColor": "orange", "eyeColor": "blue", "whiskers": 4, "earSize": 14 },
+  { "x": 500, "y": 140, "scale": 0.9, "bodyColor": "black", "eyeColor": "yellow", "whiskers": 5, "earSize": 10 },
+  { "x": 700, "y": 170, "scale": 1.2, "bodyColor": "brown", "eyeColor": "lightgreen", "whiskers": 2, "earSize": 18 }
+]
