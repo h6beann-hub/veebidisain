@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cat Archive</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f7f3ed;color:#39332f;font-family:Georgia,serif} main{max-width:1100px;margin:auto;padding:35px 20px} header{text-align:center;border-bottom:1px solid #c9bfb3;padding-bottom:24px} h1{font-size:clamp(42px,8vw,76px);font-weight:normal;margin:12px 0} .eyebrow{font:11px system-ui;letter-spacing:3px;text-transform:uppercase} h2{font-weight:normal;font-size:29px} .editor{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin:32px 0} .preview{background:#eee7df;display:flex;align-items:center;justify-content:center;min-height:320px} canvas{max-width:100%;height:auto;display:block} form{display:grid;gap:13px} label{display:flex;justify-content:space-between;align-items:center;gap:12px} input{accent-color:#79556d} input[type=range]{width:45%} input[type=number]{width:90px;padding:7px;border:1px solid #bbb;background:#fff} input[type=color]{width:48px;height:34px;border:0;background:none} button{background:#503d49;color:white;border:0;padding:13px 20px;font:inherit;cursor:pointer} button:disabled{opacity:.5;cursor:wait} #status{min-height:25px;font-size:14px} .gallery{border-top:1px solid #c9bfb3;padding-top:16px} #tahvel{background:#fffdf9;width:100%;border:1px solid #d6cec4} footer{font:12px system-ui;color:#655e58;margin-top:24px;line-height:1.8} a{color:inherit} @media(max-width:650px){.editor{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<header><div class="eyebrow">A small collection of computational cats</div><h1>Cat Archive</h1><p>Kujunda oma kass ja lisa ta ühisesse galeriisse.</p></header>
+<section class="editor">
+<div class="preview"><canvas id="eelvaade" width="340" height="340" aria-label="Kassi eelvaade"></canvas></div>
+<div><h2>Loo oma kass</h2>
+<form id="vorm">
+<label>Karvkatte värvus <input name="bodyColor" type="color" value="#b4a1ce"></label>
+<label>Silmade värvus <input name="eyeColor" type="color" value="#729c68"></label>
+<label>Suurus <output id="scaleOut">1.0</output><input name="scale" type="range" min="0.5" max="1.5" step="0.1" value="1"></label>
+<label>Vurrud ühel näopoolel <output id="whiskersOut">3</output><input name="whiskers" type="range" min="0" max="8" value="3"></label>
+<label>Kõrvade suurus <output id="earSizeOut">10</output><input name="earSize" type="range" min="0" max="25" value="10"></label>
+<label>X-koordinaat <input name="x" type="number" min="100" max="800" required value="700"></label>
+<label>Y-koordinaat <input name="y" type="number" min="120" max="2000" required value="450"></label>
+<button id="lisa" type="submit" disabled>Lisa kass galeriisse</button>
+</form><p id="status" role="status">Andmete laadimine...</p></div>
+</section>
+<section class="gallery"><h2>Kasside galerii <span id="arv"></span></h2><canvas id="tahvel" width="900" height="650" aria-label="Kasside galerii"></canvas></section>
+<footer>Andmeallikas: Google Sheets · Google Apps Script · HTML Canvas<br><a href="joonis1.html">Esimene joonis</a> · <a href="joonis2_andmed_html.html">HTML</a> · <a href="joonis3_json.html">JSON</a> · <a href="joonis4_csv.html">CSV</a> · <a href="joonis5_tabel.html">Veebitabel</a></footer>
+</main><script>
+const url = "https://script.google.com/macros/s/AKfycbzv4Vxl4OQeUuP8XDMHhRSqp7C3-UUUKK_yT2NQayfiJ7mQIZSw-K74Xi3ysaVZh8I/exec";
+const vorm = document.getElementById("vorm");
+const tahvel = document.getElementById("tahvel");
+const eelvaade = document.getElementById("eelvaade");
+const status = document.getElementById("status");
+const nupp = document.getElementById("lisa");
+
+// Üks joonistusfunktsioon nii eelvaate kui galerii jaoks.
+function drawCat(g, x, y, scale, bodyColor, eyeColor, whiskers, earSize) {
+  g.save(); g.translate(x,y); g.scale(scale,scale);
+  function ovaal(x,y,rx,ry,color) {
+    g.fillStyle=color; g.beginPath();
+    g.ellipse(x,y,rx,ry,0,0,Math.PI*2); g.fill();
+  }
+  function kolmnurk(x1,y1,x2,y2,x3,y3,color) {
+    g.fillStyle=color; g.beginPath(); g.moveTo(x1,y1);
+    g.lineTo(x2,y2); g.lineTo(x3,y3); g.closePath(); g.fill();
+  }
+  // Saba, keha, käpad ja pea.
+  g.strokeStyle=bodyColor; g.lineWidth=9; g.lineCap="round";
+  g.beginPath(); g.moveTo(38,70); g.quadraticCurveTo(85,60,65,5); g.stroke();
+  ovaal(0,60,45,55,bodyColor);
+  ovaal(-22,110,15,10,bodyColor); ovaal(22,110,15,10,bodyColor);
+  kolmnurk(-28,-20,-28-earSize,-55-earSize,-5,-30,bodyColor);
+  kolmnurk(28,-20,28+earSize,-55-earSize,5,-30,bodyColor);
+  ovaal(0,0,40,40,bodyColor);
+  for(let eyeX of [-15,15]) {
+    ovaal(eyeX,-8,8,10,eyeColor); ovaal(eyeX,-8,2,7,"black");
+  }
+  kolmnurk(-5,8,5,8,0,14,"#dc8d9f");
+  // Vurrude arv on parameeter.
+  g.fillStyle=bodyColor;
+  let rgb=g.fillStyle;
+  let dark=false;
+  if(/^#[0-9a-f]{6}$/i.test(rgb)) {
+    dark=(parseInt(rgb.slice(1,3),16)*.299+parseInt(rgb.slice(3,5),16)*.587+parseInt(rgb.slice(5,7),16)*.114)<85;
+  }
+  g.strokeStyle=dark?"white":"#333333"; g.lineWidth=1;
+  for(let i=0;i<whiskers;i++) {
+    let offset=(i-(whiskers-1)/2)*5;
+    g.beginPath(); g.moveTo(-10,16+offset); g.lineTo(-50,12+offset*2);
+    g.moveTo(10,16+offset); g.lineTo(50,12+offset*2); g.stroke();
+  }
+  g.restore();
+}
+function eelvaateJoonis() {
+  let p=new FormData(vorm);
+  let s=Number(p.get("scale")), w=Number(p.get("whiskers")), e=Number(p.get("earSize"));
+  document.getElementById("scaleOut").textContent=s.toFixed(1);
+  document.getElementById("whiskersOut").textContent=w;
+  document.getElementById("earSizeOut").textContent=e;
+  let g=eelvaade.getContext("2d"); g.clearRect(0,0,340,340);
+  drawCat(g,160,140,s,p.get("bodyColor"),p.get("eyeColor"),w,e);
+}
+// GET: loeme tabeli ja joonistame kõik kassid uuesti.
+async function laeKassid() {
+  let vastus=await fetch(url,{cache:"no-store"});
+  if(!vastus.ok) throw new Error("Andmete lugemine ebaõnnestus");
+  let read=await vastus.json();
+  let kassid=read.slice(1).filter(r=>r.length>=7 && r[0]!=="" && Number.isFinite(Number(r[0])) && Number.isFinite(Number(r[1])) && Number(r[2])>0);
+  tahvel.height=Math.max(650,...kassid.map(r=>Math.ceil(Number(r[1])+120*Number(r[2])+30)));
+  let g=tahvel.getContext("2d");
+  for(let r of kassid) drawCat(g,Number(r[0]),Number(r[1]),Number(r[2]),r[3],r[4],Number(r[5]),Number(r[6]));
+  document.getElementById("arv").textContent="("+kassid.length+")";
+}
+// POST: saadame vormi väärtused Apps Scriptile.
+vorm.addEventListener("submit",async function(e) {
+  e.preventDefault(); nupp.disabled=true; status.textContent="Salvestan kassi...";
+  try {
+    let vastus=await fetch(url,{method:"POST",body:new URLSearchParams(new FormData(vorm))});
+    if(!vastus.ok) throw new Error("HTTP "+vastus.status);
+    let tulemus=await vastus.json();
+    if(!tulemus.success) throw new Error("Andmed ei sobi");
+    status.textContent="Kass salvestati tabelisse. Uuendan galeriid...";
+    await laeKassid(); status.textContent="Kass lisatud galeriisse!";
+  } catch(viga) { console.error(viga); status.textContent="Salvestamist või galerii uuendamist ei õnnestunud kinnitada. Kontrolli tabelit enne uuesti proovimist."; }
+  finally {nupp.disabled=false;}
+});
+vorm.addEventListener("input",eelvaateJoonis);
+eelvaateJoonis();
+laeKassid().then(()=>{status.textContent="Galerii on valmis.";nupp.disabled=false;}).catch(viga=>{console.error(viga);status.textContent="Tabeli laadimine ebaõnnestus. Kontrolli Apps Scripti avaldamist.";});
+</script></body></html>
